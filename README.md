@@ -9,3 +9,5 @@
 <img src="assets/run.svg" width="100%" alt="Debug Run: a game level built from my GitHub contributions">
 
 <img src="assets/arcade.svg" width="100%" alt="Developer arcade: typing terminal, player level, boss fight and achievements">
+
+<a href="https://github.com/yashpandeycodes?tab=repositories"><img src="assets/galaxy.svg" width="100%" alt="Commit Galaxy: my contributions as a spiral of stars"></a>
