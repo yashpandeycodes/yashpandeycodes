@@ -1,3 +1,5 @@
+<a href="https://github.com/yashpandeycodes?tab=repositories"><img src="assets/intro.svg" width="100%" alt="Hi, I am Yash from NIT Jamshedpur, Computer Science and Engineering"></a>
+
 <div align="center">
 
 <img src="https://komarev.com/ghpvc/?username=yashpandeycodes&label=PROFILE+VIEWS&color=4cc9f0&style=for-the-badge" alt="Profile views">
