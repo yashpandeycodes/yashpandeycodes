@@ -1,0 +1,96 @@
+name: Build profile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw the SVGs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p assets
+          python3 - <<'PY'
+          import json, os, urllib.request, random
+          from html import escape
+          BG,PANEL,EDGE,TEXT,MUTED="#0D1520","#152233","#2A3D55","#E8EEF6","#8FA3BA"
+          CYAN,GREEN,AMBER,VIOLET="#4CC9F0","#80ED99","#FFB703","#B5A1FF"
+          login=os.getenv("GITHUB_REPOSITORY_OWNER","your-username")
+          token=os.getenv("GITHUB_TOKEN")
+          if token:
+              q="query($l:String!){user(login:$l){name contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionCount}}}}}}"
+              req=urllib.request.Request("https://api.github.com/graphql",json.dumps({"query":q,"variables":{"l":login}}).encode(),{"Authorization":"bearer "+token})
+              user=json.load(urllib.request.urlopen(req,timeout=30))["data"]["user"]
+              name=user["name"] or login
+              cal=user["contributionsCollection"]["contributionCalendar"]
+              weeks=[[d["contributionCount"] for d in w["contributionDays"]] for w in cal["weeks"]]
+          else:
+              random.seed(4); name="Your Name"
+              weeks=[[random.choice([0,0,1,2,4,7,12]) for _ in range(7)] for _ in range(53)]
+
+          def text(x,y,s,size=14,fill=TEXT,anchor="start",weight=400):
+              return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>'
+          def save(file,h,body,css=""):
+              open("assets/"+file,"w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {h}" width="900"><style>text{{font-family:Segoe UI,Helvetica,Arial,sans-serif}}{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.p{{display:none}}}}</style><rect width="900" height="{h}" rx="16" fill="{BG}"/>{body}</svg>')
+
+          # ---------- 1. the running system ----------
+          def box(x,y,w,h,title,color,skills,cols,delay):
+              s=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{PANEL}" stroke="{color}" stroke-opacity=".6"/>'
+              s+=text(x+16,y+28,title,16,color,weight=600)
+              cw=(w-32-(cols-1)*8)/cols
+              for i,k in enumerate(skills):
+                  cx=x+16+(i%cols)*(cw+8); cy=y+42+(i//cols)*40
+                  s+=f'<rect x="{cx}" y="{cy}" width="{cw}" height="32" rx="7" fill="{BG}" stroke="{EDGE}"/>'
+                  s+=f'<rect class="g" style="animation-delay:{delay+i*.15}s" x="{cx}" y="{cy}" width="{cw}" height="32" rx="7" fill="none" stroke="{color}" stroke-width="2"/>'
+                  s+=text(cx+cw/2,cy+21,k,13,anchor="middle")
+              return s
+          def wire(d,color,begin,dur=2):
+              s=f'<path d="{d}" fill="none" stroke="{EDGE}" stroke-width="2"/><path class="d" d="{d}" fill="none" stroke="{color}" stroke-width="2"/>'
+              for n in range(2):
+                  b=begin+n*dur/2
+                  s+=f'<circle class="p" r="5" fill="{color}" opacity="0"><set attributeName="opacity" to="1" begin="{b}s"/><animateMotion dur="{dur}s" begin="{b}s" repeatCount="indefinite" path="{d}"/></circle>'
+              return s
+          body=text(32,54,name,34,weight=700)+text(32,82,"Full-stack developer building real-time and AI-powered apps",16,MUTED)
+          body+=f'<circle class="live" cx="796" cy="48" r="6" fill="{GREEN}"/>'+text(812,53,"online",14,GREEN)
+          body+=f'<rect x="300" y="108" width="580" height="370" rx="16" fill="none" stroke="{MUTED}" stroke-dasharray="6 6" opacity=".55"/>'
+          body+=text(864,466,"shipped with Docker on Linux",13,MUTED,"end")
+          body+=wire("M250 200H330",CYAN,0)+wire("M560 200H640",GREEN,1)+wire("M445 270V320",VIOLET,.5)
+          body+=box(20,130,230,180,"Frontend",CYAN,["HTML","CSS","JavaScript","TypeScript","React"],2,0)
+          body+=box(330,130,230,140,"Backend",GREEN,["Node.js","Express","Socket.io"],2,.7)
+          body+=box(640,130,220,180,"Data",AMBER,["MongoDB","Redis","SQL"],1,1.4)
+          body+=box(330,320,230,100,"Intelligence",VIOLET,["AI","Gen AI"],2,2.1)
+          body+=box(20,350,230,100,"Core languages",AMBER,["Java","C++","C"],3,2.8)
+          body+=box(640,350,220,100,"Workbench",CYAN,["Postman","Docker","Linux"],3,3.5)
+          save("system.svg",500,body,".d{stroke-dasharray:4 14;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-18}}.g{opacity:0;animation:glow 5s infinite}@keyframes glow{8%{opacity:1}20%,100%{opacity:0}}.live{animation:beat 1.6s infinite}@keyframes beat{50%{opacity:.25}}")
+
+          # ---------- 2. contribution skyline ----------
+          flat=[c for w in weeks for c in w]; peak=max(flat+[1])
+          best=run=0
+          for c in flat:
+              run=run+1 if c else 0; best=max(best,run)
+          body=""
+          cells=sorted(((i,j,c) for i,w in enumerate(weeks) for j,c in enumerate(w)),key=lambda t:t[0]+t[1])
+          for i,j,c in cells:
+              x=150+(i-j)*12.5; y=105+(i+j)*5.2
+              h=3+(c/peak)**.6*60 if c else 2
+              top=EDGE if not c else (CYAN if c<peak*.4 else GREEN if c<peak*.75 else AMBER)
+              body+=(f'<g class="b" style="animation-delay:{i*.035:.2f}s">'
+                  f'<path d="M{x-11} {y-h}L{x} {y+4.6-h}V{y+4.6}L{x-11} {y}Z" fill="{top}" opacity=".55"/>'
+                  f'<path d="M{x+11} {y-h}L{x} {y+4.6-h}V{y+4.6}L{x+11} {y}Z" fill="{top}" opacity=".35"/>'
+                  f'<path d="M{x} {y-4.6-h}L{x+11} {y-h}L{x} {y+4.6-h}L{x-11} {y-h}Z" fill="{top}"/></g>')
+          body+=text(868,52,f"{sum(flat):,}",40,anchor="end",weight=700)+text(868,76,"contributions in the last year",15,MUTED,"end")
+          body+=text(32,390,f"{best} days",32,GREEN,weight=700)+text(32,414,"longest streak",15,MUTED)
+          if not token: body+=text(32,36,"sample data",14,MUTED)
+          save("skyline.svg",440,body,".b{transform-box:fill-box;transform-origin:bottom;animation:rise .9s cubic-bezier(.2,1.4,.4,1) both}@keyframes rise{from{transform:scaleY(0);opacity:0}}")
+          PY
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || (git commit -m "Update profile art" && git push)
