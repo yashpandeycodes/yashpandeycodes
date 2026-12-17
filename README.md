@@ -1,17 +1,31 @@
 <div align="center">
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=3000&pause=800&color=7AA2F7&center=true&vCenter=true&width=600&lines=Hi+there%2C+I'm+Yash+Pandey+%F0%9F%91%8B;BTech+CSE+%40+NIT+Jamshedpur;Learning+Web+Dev+%2B+DSA;Turning+coffee+into+code+%E2%98%95" alt="Typing SVG" />
-</a>
-
-<img src="https://komarev.com/ghpvc/?username=yashpandeycodes&label=Profile%20views&color=7AA2F7&style=flat" alt="yashpandeycodes" />
-<a href="https://www.leetcode.com/algo_yash"><img src="https://img.shields.io/badge/LeetCode-algo__yash-orange?style=flat&logo=leetcode&logoColor=white" /></a>
-<a href="https://linkedin.com/in/yash-pandey-837253368"><img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat&logo=linkedin&logoColor=white" /></a>
+<img src="https://komarev.com/ghpvc/?username=YOUR_USERNAME&label=PROFILE+VIEWS&color=4cc9f0&style=for-the-badge" alt="Profile views">
 
 </div>
 
----
+<img src="assets/system.svg" width="100%" alt="My stack as a live system: HTML, CSS, JavaScript, TypeScript, React, Next.js, Node.js, Express, Socket.io, MongoDB, Redis, SQL, AI, Gen AI, Java, C++, C, Docker, Linux, Postman">
 
-<img src="assets/system.svg" width="100%" alt="My stack as a live system. Frontend: HTML, CSS, JavaScript, TypeScript, React. Backend: Node.js, Express, Socket.io. Data: MongoDB, Redis, SQL. AI and Gen AI. Java, C++, C. Docker, Linux, Postman.">
+<img src="assets/arcade.svg" width="100%" alt="Developer arcade: typing terminal, player level, boss fight and achievements">
 
-<img src="assets/skyline.svg" width="100%" alt="3D skyline of my GitHub contributions over the last year">
+<img src="assets/skyline.svg" width="100%" alt="3D skyline of my GitHub contributions">
+
+## Can you beat me? Three quick rounds
+
+**Round 1.** What does `console.log(0.1 + 0.2 === 0.3)` print?
+
+<details><summary>Reveal</summary><br><code>false</code>. Floating point makes the sum 0.30000000000000004. +100 XP if you knew.</details>
+
+**Round 2.** Which runs first: `setTimeout(fn, 0)` or `Promise.resolve().then(fn)`?
+
+<details><summary>Reveal</summary><br>The promise. Microtasks run before the next timer task. +200 XP.</details>
+
+**Final boss.** In C, what is `sizeof('a')`?
+
+<details><summary>Reveal</summary><br>The same as <code>sizeof(int)</code>, usually 4. In C++ it is 1. +500 XP, you're hired.</details>
+
+<div align="center">
+
+**Build it. Break it. Understand it. Build it better.**
+
+</div>
